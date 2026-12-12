@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Web Security: Easy Notes</title>
+<meta name="claude:search" content="Colorful mobile study notes on web application security for students. Covers SQL injection, XSS, CSRF and session hijacking with analogies, step-by-step attack flows, safe demos and fixes. A handout opened from a QR code during a presentation.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#16203a;--mute:#566079;--line:#e0e5f0;--soft:#eef1f9;
+--sql:#2f6df6;--xss:#e8820c;--csrf:#8b4de0;--ses:#0f9d74;
+--sqlb:#e6eeff;--xssb:#fff0dc;--csrfb:#f0e6ff;--sesb:#dcf7ec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d111c;--card:#161b29;--ink:#e9edf7;--mute:#a3abc0;--line:#283049;--soft:#1e2436;--sql:#7ba3ff;--xss:#ffb25e;--csrf:#c7a0ff;--ses:#4fd9ae;--sqlb:#17254a;--xssb:#3a2812;--csrfb:#2a1b45;--sesb:#0f3328}}
+:root[data-theme="dark"]{--bg:#0d111c;--card:#161b29;--ink:#e9edf7;--mute:#a3abc0;--line:#283049;--soft:#1e2436;--sql:#7ba3ff;--xss:#ffb25e;--csrf:#c7a0ff;--ses:#4fd9ae;--sqlb:#17254a;--xssb:#3a2812;--csrfb:#2a1b45;--sesb:#0f3328;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0f1730;z-index:20}
+#bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:3px;width:0;background:linear-gradient(90deg,var(--sql),var(--csrf),var(--ses));z-index:21}
+.hero{background:#0f1730;color:#fff;padding:calc(34px + env(safe-area-inset-top,0px)) 20px 70px;margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+.hero>div{max-width:760px;margin:0 auto}
+.hero h1{font-size:clamp(30px,8vw,46px);line-height:1.08;margin:0 0 12px;letter-spacing:-.5px}
+.hero p{margin:0;color:#b9c3e0;max-width:520px}
+.badge{display:inline-block;background:#1d2a52;color:#cfd8f5;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;margin-bottom:14px}
+.tiles{max-width:760px;margin:-44px auto 0;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 6px 18px rgba(15,23,48,.12)}
+.tile i{font-style:normal;font-size:26px;display:block}
+.tile b{display:block;font-size:16px;margin-top:4px}
+.tile span{font-size:13px;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--card);border-bottom:1px solid var(--line);margin-top:22px;display:flex;gap:8px;overflow-x:auto;padding:10px 14px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;background:var(--soft)}
+nav a.on{background:var(--c,var(--ink));color:#fff}
+main{max-width:760px;margin:0 auto;padding:8px 16px 48px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0}
+.intro h2{margin:0 0 6px;font-size:22px}
+.pair{display:grid;gap:10px;margin:12px 0}
+.pair div{background:var(--soft);border-radius:10px;padding:10px 14px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:26px 0}
+.head{background:var(--cb);padding:20px 18px 16px}
+.head .ic{width:52px;height:52px;border-radius:14px;background:var(--c);display:grid;place-items:center;font-size:27px;margin-bottom:10px}
+.head h2{margin:0;font-size:26px;line-height:1.2;color:var(--c)}
+.head p{margin:6px 0 0;font-weight:600}
+.body{padding:6px 18px 20px}
+h3{font-size:14px;font-weight:700;color:var(--c);margin:24px 0 10px;letter-spacing:.2px}
+.story{display:flex;gap:12px;background:var(--soft);border-radius:12px;padding:14px}
+.story .e{font-size:28px;line-height:1}
+.story p{margin:0}
+.flow{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.flow li{position:relative;background:var(--soft);border-radius:10px;padding:10px 14px 10px 46px;margin:0}
+.flow li::before{content:counter(s);counter-increment:s;position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.flow{counter-reset:s}
+.flow li+li::after{content:"";position:absolute;left:23px;top:-9px;height:9px;width:2px;background:var(--c)}
+.kinds{display:grid;gap:8px;margin-top:10px}
+.kinds div{border:1px dashed var(--c);border-radius:10px;padding:8px 12px}
+details{border:1px solid var(--line);border-radius:12px;margin:14px 0 0;overflow:hidden}
+summary{cursor:pointer;font-weight:700;padding:12px 14px;background:var(--cb);list-style:none}
+summary::after{content:"+";float:right;font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+details .in{padding:2px 14px 12px}
+pre{background:#0d1222;color:#d6defa;border-radius:10px;padding:12px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:8px 0}
+code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre code{background:none;padding:0}
+.bad{border-left:4px solid #e5484d}.good{border-left:4px solid var(--ses)}
+.fix{display:grid;gap:10px}
+.fix div{display:flex;gap:12px;background:var(--soft);border-radius:12px;padding:12px 14px}
+.fix div::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;background:var(--ses);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;margin-top:2px}
+.fix p{margin:0}
+.rem{background:var(--c);color:#fff;border-radius:12px;padding:14px 16px;margin-top:20px;font-weight:600}
+.cards{display:grid;gap:12px}
+.cmp{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:14px 16px}
+.cmp b{color:var(--c);font-size:18px}
+.cmp dl{margin:8px 0 0;display:grid;grid-template-columns:90px 1fr;gap:4px 10px;font-size:15px}
+.cmp dt{color:var(--mute);font-weight:600}.cmp dd{margin:0}
+.take{background:#0f1730;color:#fff;border-radius:16px;padding:20px;margin:20px 0}
+.take h2{margin:0 0 6px;font-size:20px}.take p{margin:0;color:#c9d2ee}
+.g{display:grid;gap:8px;margin:0}
+.g div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.g dt{font-weight:700}.g dd{margin:0;color:var(--mute);font-size:15px}
+h2.sec{font-size:22px;margin:30px 0 12px}
+footer{color:var(--mute);font-size:13px;text-align:center;margin-top:28px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--sql);outline-offset:2px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}.pair{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header class="hero"><div>
+<span class="badge">Web Technology · Topic 13</span>
+<h1>Web Application Security</h1>
+<p>Simple notes to read while the presentation runs. Four attacks, each with an everyday example, a safe demo and the fix.</p>
+</div></header>
+
+<div class="tiles">
+<a class="tile" href="#sqli" style="--c:var(--sql)"><i>💉</i><b>SQL Injection</b><span>Attacks the database</span></a>
+<a class="tile" href="#xss" style="--c:var(--xss)"><i>📜</i><b>XSS</b><span>Attacks the browser</span></a>
+<a class="tile" href="#csrf" style="--c:var(--csrf)"><i>🎭</i><b>CSRF</b><span>Fakes your actions</span></a>
+<a class="tile" href="#session" style="--c:var(--ses)"><i>🎟️</i><b>Session Hijacking</b><span>Steals your login</span></a>
+</div>
+
+<nav id="nav" aria-label="Jump to topic">
+<a href="#intro">Start</a><a href="#sqli" style="--c:var(--sql)">SQLi</a><a href="#xss" style="--c:var(--xss)">XSS</a><a href="#csrf" style="--c:var(--csrf)">CSRF</a><a href="#session" style="--c:var(--ses)">Session</a><a href="#compare">Compare</a><a href="#words">Words</a>
+</nav>
+
+<main>
+<div class="intro" id="intro">
+<h2>Why does this matter?</h2>
+<p>Websites store passwords, emails and payment details, so attackers target them. Nearly every attack here comes from one of two mistakes:</p>
+<div class="pair">
+<div><b>Mistake 1</b><br>The site trusts what users type without checking it.</div>
+<div><b>Mistake 2</b><br>The site doesn’t protect the “I’m logged in” proof (the session).</div>
+</div>
+</div>
+
+<article class="topic" id="sqli" style="--c:var(--sql);--cb:var(--sqlb)">
+<div class="head"><div class="ic">💉</div><h2>SQL Injection</h2><p>Typing database commands into a normal form box so the database obeys them.</p></div>
+<div class="body">
+<h3>THINK OF IT LIKE THIS</h3>
+<div class="story"><span class="e">🍵</span><p>A waiter writes your order exactly as you say it. You say, “One tea, and also give me the cash box.” A careless waiter sends that whole sentence to the kitchen.</p></div>
+<h3>HOW IT HAPPENS</h3>
+<ol class="flow">
+<li>A login page asks for a username and password.</li>
+<li>The site glues your text straight into a database query.</li>
+<li>Clever text changes the query itself, so the database runs the attacker’s command.</li>
+</ol>
+<p>Result: login bypass, stolen records, even deleted tables.</p>
+<details open><summary>Safe demo: login bypass</summary><div class="in">
+<p>Vulnerable code (strings joined together):</p>
+<pre class="bad"><code>$query = "SELECT * FROM users
+ WHERE username = '$username'
+ AND password = '$password'";</code></pre>
+<p>In a safe test lab, type this as the username:</p>
+<pre><code>' OR '1'='1</code></pre>
+<p>The query becomes:</p>
+<pre><code>SELECT * FROM users
+WHERE username = '' OR '1'='1'
+AND password = '...';</code></pre>
+<p><code>'1'='1'</code> is always true, so the first user (often admin) is returned. No password needed.</p></div></details>
+<h3>HOW TO STOP IT</h3>
+<div class="fix">
+<div><p><b>Prepared statements.</b> Keep SQL and user data separate, so input is only ever plain text.</p></div>
+<div><p><b>Input validation.</b> Accept only the expected format, like digits only for a phone number.</p></div>
+<div><p><b>Least privilege.</b> Give the database account only the permissions it needs. A form should never be able to drop tables.</p></div>
+</div>
+<div class="rem">Remember: never build a query by joining strings.</div>
+</div></article>
+
+<article class="topic" id="xss" style="--c:var(--xss);--cb:var(--xssb)">
+<div class="head"><div class="ic">📜</div><h2>Cross-Site Scripting (XSS)</h2><p>Planting harmful JavaScript in a trusted site so it runs in other people’s browsers.</p></div>
+<div class="body">
+<h3>THINK OF IT LIKE THIS</h3>
+<div class="story"><span class="e">📌</span><p>Someone sticks a fake notice on the college notice board. Everyone trusts it because it’s on the official board.</p></div>
+<h3>HOW IT HAPPENS</h3>
+<ol class="flow">
+<li>The site shows user input back on a page without cleaning it.</li>
+<li>An attacker enters a script instead of normal text.</li>
+<li>Visitors’ browsers think the script is from the trusted site and run it.</li>
+</ol>
+<div class="kinds">
+<div><b>Stored XSS:</b> the script is saved in the database (a comment or profile) and hits everyone who views it.</div>
+<div><b>Reflected XSS:</b> the script hides in a crafted link and bounces back in a search result or error.</div>
+</div>
+<details open><summary>Safe demo: the alert box test</summary><div class="in">
+<p>A blog prints comments without filtering:</p>
+<pre class="bad"><code>&lt;div class="comment"&gt;
+ User wrote: &lt;?php echo $_GET['comment']; ?&gt;
+&lt;/div&gt;</code></pre>
+<p>Testers try a harmless script:</p>
+<pre><code>&lt;script&gt;alert('XSS Vulnerability Test');&lt;/script&gt;</code></pre>
+<p>A pop-up instead of raw text means scripts can run there. A real attacker could read page data or redirect the visitor.</p></div></details>
+<h3>HOW TO STOP IT</h3>
+<div class="fix">
+<div><p><b>Output encoding.</b> Turn <code>&lt;</code> and <code>&gt;</code> into <code>&amp;lt;</code> and <code>&amp;gt;</code> so they show as text.</p></div>
+<div><p><b>Content Security Policy (CSP).</b> A server rule telling the browser which script sources to trust. Inline scripts get blocked.</p></div>
+<div><p><b>Sanitization.</b> Use trusted libraries like DOMPurify to strip dangerous tags from rich text.</p></div>
+</div>
+<div class="rem">Remember: treat user text as text, never as code.</div>
+</div></article>
+
+<article class="topic" id="csrf" style="--c:var(--csrf);--cb:var(--csrfb)">
+<div class="head"><div class="ic">🎭</div><h2>Cross-Site Request Forgery (CSRF)</h2><p>Tricking a logged-in user’s browser into sending an action they never meant to do.</p></div>
+<div class="body">
+<h3>THINK OF IT LIKE THIS</h3>
+<div class="story"><span class="e">✍️</span><p>A stranger slips a pre-filled bank slip into your pile of papers. You sign without reading, and the bank accepts your real signature.</p></div>
+<h3>HOW IT HAPPENS</h3>
+<ol class="flow">
+<li>You log in. Your browser stores a session cookie and sends it with every request to that site.</li>
+<li>In another tab you open a malicious page.</li>
+<li>That page quietly sends a request (change email, transfer money) to your real site, and your cookie goes along.</li>
+</ol>
+<details open><summary>Safe demo: hidden form</summary><div class="in">
+<p>A fake page on an untrusted site submits a hidden form by itself:</p>
+<pre><code>&lt;form action="https://example-portal.local/update-email" method="POST"&gt;
+ &lt;input type="hidden" name="new_email" value="attacker@example.com"&gt;
+&lt;/form&gt;
+&lt;script&gt;document.forms[0].submit();&lt;/script&gt;</code></pre>
+<p>If the victim is logged in to <code>example-portal.local</code>, the browser adds their valid cookie and the email changes without asking.</p></div></details>
+<h3>HOW TO STOP IT</h3>
+<div class="fix">
+<div><p><b>Anti-CSRF tokens.</b> A secret random value in every form. Requests without it are rejected, and a bad site can’t guess it.</p></div>
+<div><p><b>SameSite cookies.</b> <code>SameSite=Strict</code> or <code>Lax</code> stops cookies being sent on cross-site requests.</p></div>
+<div><p><b>Re-authentication.</b> Ask for the password or an OTP before changing a password, email or bank details.</p></div>
+</div>
+<div class="rem">Remember: browsers send cookies automatically, so the server must verify the request came from its own form.</div>
+</div></article>
+
+<article class="topic" id="session" style="--c:var(--ses);--cb:var(--sesb)">
+<div class="head"><div class="ic">🎟️</div><h2>Session Hijacking</h2><p>Stealing someone’s “I’m logged in” ID and using it as your own.</p></div>
+<div class="body">
+<h3>THINK OF IT LIKE THIS</h3>
+<div class="story"><span class="e">🎬</span><p>A cinema guard checks your ticket, not your face. If someone copies your ticket, they walk in as you.</p></div>
+<h3>HOW IT HAPPENS</h3>
+<ol class="flow">
+<li>HTTP forgets you on every page, so after login the server gives you a Session ID, usually in a cookie.</li>
+<li>The attacker steals or guesses that ID.</li>
+<li>The attacker uses it in their own browser, and the server can’t tell them apart from you.</li>
+</ol>
+<div class="kinds">
+<div><b>Packet sniffing:</b> reading unencrypted traffic on public Wi-Fi when a site uses HTTP, not HTTPS.</div>
+<div><b>XSS:</b> injected JavaScript reads <code>document.cookie</code> and sends it away.</div>
+<div><b>Session fixation:</b> tricking you into logging in with an ID the attacker already knows.</div>
+</div>
+<details open><summary>Safe demo: cookie inspection (local lab)</summary><div class="in">
+<pre><code>Set-Cookie: PHPSESSID=a8f5f167f44f4964e6c998dee827110c; Path=/</code></pre>
+<p>Copy this value into another browser (Developer Tools, Application, Cookies) and refresh. The server treats that browser as the logged-in user.</p></div></details>
+<h3>HOW TO STOP IT</h3>
+<div class="fix">
+<div><p><b>HTTPS everywhere.</b> Encrypts traffic so people on the same Wi-Fi can’t read session IDs.</p></div>
+<div><p><b>HttpOnly and Secure flags.</b> HttpOnly hides the cookie from JavaScript. Secure sends it only over HTTPS.</p></div>
+<div><p><b>New ID at login.</b> Issue a fresh Session ID after login and expire sessions after inactivity.</p></div>
+</div>
+<div class="rem">Remember: guard the session ID like a password.</div>
+</div></article>
+
+<h2 class="sec" id="compare">Quick comparison</h2>
+<div class="cards">
+<div class="cmp" style="--c:var(--sql)"><b>SQL Injection</b><dl><dt>Hits</dt><dd>The database</dd><dt>Why</dt><dd>Input joined into SQL queries</dd><dt>Defense</dt><dd>Prepared statements</dd></dl></div>
+<div class="cmp" style="--c:var(--xss)"><b>XSS</b><dl><dt>Hits</dt><dd>The visitor’s browser</dd><dt>Why</dt><dd>Input shown as runnable HTML/JS</dd><dt>Defense</dt><dd>Output encoding and CSP</dd></dl></div>
+<div class="cmp" style="--c:var(--csrf)"><b>CSRF</b><dl><dt>Hits</dt><dd>Actions of a logged-in user</dd><dt>Why</dt><dd>Browser sends cookies automatically</dd><dt>Defense</dt><dd>Anti-CSRF tokens and SameSite</dd></dl></div>
+<div class="cmp" style="--c:var(--ses)"><b>Session Hijacking</b><dl><dt>Hits</dt><dd>The session ID</dd><dt>Why</dt><dd>Cookie exposed or stolen</dd><dt>Defense</dt><dd>HTTPS, HttpOnly, new ID at login</dd></dl></div>
+</div>
+
+<div class="take"><h2>One-line takeaway</h2><p>Never trust raw user input. Encode data before showing it. Check state-changing requests with CSRF tokens. Protect session cookies with HTTPS and HttpOnly.</p></div>
+
+<h2 class="sec" id="words">Words you’ll hear</h2>
+<dl class="g">
+<div><dt>Session</dt><dd>The period you stay logged in to a site.</dd></div>
+<div><dt>Cookie</dt><dd>Small data the browser stores and sends back to the site.</dd></div>
+<div><dt>Session ID</dt><dd>A random code in a cookie meaning “this is that logged-in user”.</dd></div>
+<div><dt>Query</dt><dd>A question or command sent to a database.</dd></div>
+<div><dt>HTTPS / TLS</dt><dd>Encrypted HTTP, so others can’t read your traffic.</dd></div>
+<div><dt>Token</dt><dd>A secret value used to prove a request is genuine.</dd></div>
+<div><dt>Sanitize / Encode</dt><dd>Clean or convert risky characters so they are shown, not executed.</dd></div>
+</dl>
+<footer>Examples are for learning in a safe test setup only. Never test sites you don’t own or have permission to test.</footer>
+</main>
+<script>
+(function(){
+var bar=document.getElementById('bar'),links=[].slice.call(document.querySelectorAll('#nav a'));
+var ids=links.map(function(a){return a.getAttribute('href').slice(1)});
+function f(){
+var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+bar.style.width=(max>0?h.scrollTop/max*100:0)+'%';
+var cur=ids[0];
+ids.forEach(function(id){var e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<140)cur=id});
+links.forEach(function(a){var on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);if(on&&a.parentNode.scrollWidth>a.parentNode.clientWidth){a.parentNode.scrollLeft=a.offsetLeft-20}});
+}
+window.addEventListener('scroll',f,{passive:true});f();
+})();
+</script>
+</body>
+</html>
